@@ -1,25 +1,19 @@
-# csv_uretici
+# CSV Generator
 
-> Bu depo, **50_otomasyon_projesi.zip** paketinden otomatik olarak oluşturuldu.
+A small Python utility for generating CSV output.
 
-## Dosyalar
-
-| Dosya | Açıklama |
-|-------|----------|
-| `csv_uretici.py` | Python kaynağı |
-| `README.md` | Bu belge |
-| `LICENSE` | MIT lisansı |
-
-## Çalıştırma
+## Run
 
 ```bash
 python csv_uretici.py
 ```
 
-## Kaynak
+## Project files
 
-Depo: https://github.com/e19405739-oss/csv_uretici
+- `csv_uretici.py` — Python source code.
+- `README.md` — Project documentation.
+- `LICENSE` — MIT license.
 
-## Lisans
+## License
 
-Bu proje [MIT](LICENSE) lisansı ile dağıtılmaktadır.
+MIT. See [LICENSE](LICENSE).
