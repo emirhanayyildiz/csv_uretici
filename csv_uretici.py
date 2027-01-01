@@ -1,54 +1,56 @@
-"""
-csv_uretici - CSV Üretici
-Otomatik oluşturulmuş Tkinter arayüzlü otomasyon aracı.
-"""
-
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-import os, sys, threading, time, datetime, json, random, re, hashlib, shutil
+import csv
+from pathlib import Path
 
 
-class App:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("41. CSV Üretici")
-        self.root.geometry("640x480")
-        self.build_ui()
+def generate_sample_csv(file_path, row_count=10):
+    """Write a clearly synthetic sample CSV file."""
+    if isinstance(row_count, bool) or not isinstance(row_count, int) or not 1 <= row_count <= 10000:
+        raise ValueError("Satır sayısı 1 ile 10.000 arasında olmalıdır.")
 
-    def build_ui(self):
-        ttk.Label(self.root, text="41. CSV Üretici", font=("Segoe UI", 16, "bold")).pack(pady=10)
-        ttk.Label(self.root, text="Örnek CSV oluşturur", wraplength=600).pack(pady=5)
+    path = Path(file_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow(["id", "name", "surname"])
+        for index in range(1, row_count + 1):
+            writer.writerow([index, f"Name{index}", f"Surname{index}"])
+    return path
 
-        frame = ttk.Frame(self.root)
-        frame.pack(pady=10, fill="x", padx=20)
 
-        ttk.Label(frame, text="Girdi / Parametre:").pack(anchor="w")
-        self.entry = ttk.Entry(frame)
-        self.entry.pack(fill="x", pady=5)
+def run_app():
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
 
-        ttk.Button(self.root, text="Çalıştır", command=self.run_task).pack(pady=10)
-        ttk.Label(self.root, text="Çıktı:").pack(anchor="w", padx=20)
+    root = tk.Tk()
+    root.title("CSV Üretici")
+    root.geometry("420x220")
 
-        self.output = tk.Text(self.root, height=15)
-        self.output.pack(fill="both", expand=True, padx=20, pady=10)
+    ttk.Label(root, text="Örnek CSV satır sayısı (1–10.000)").pack(pady=(18, 6))
+    count_input = ttk.Spinbox(root, from_=1, to=10000, width=12)
+    count_input.set("10")
+    count_input.pack(pady=6)
+    status = ttk.Label(root, text="Dosya yerel olarak oluşturulur.")
+    status.pack(pady=8)
 
-    def log(self, msg):
-        self.output.insert("end", f"[{datetime.datetime.now():%H:%M:%S}] {msg}\n")
-        self.output.see("end")
-
-    def run_task(self):
-        value = self.entry.get().strip()
-        threading.Thread(target=self._work, args=(value,), daemon=True).start()
-
-    def _work(self, value):
+    def save_file():
         try:
-            self.log("id,ad,soyad")
-            for i in range(1,4): self.log(f"{i},Ad{i},Soyad{i}")
-        except Exception as e:
-            self.log(f"HATA: {e}")
+            count = int(count_input.get())
+            destination = filedialog.asksaveasfilename(
+                title="CSV dosyasını kaydet",
+                defaultextension=".csv",
+                filetypes=[("CSV dosyaları", "*.csv")],
+                initialfile="ornek-veri.csv",
+            )
+            if not destination:
+                return
+            path = generate_sample_csv(destination, count)
+            status.config(text=f"Kaydedildi: {path.name} · {count} satır")
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Hata", str(exc))
+
+    ttk.Button(root, text="CSV Oluştur ve Kaydet", command=save_file).pack(pady=10)
+    root.mainloop()
 
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    App(root)
-    root.mainloop()
+    run_app()
